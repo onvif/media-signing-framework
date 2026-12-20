@@ -1118,6 +1118,10 @@ tlv_decode(onvif_media_signing_t *self, const uint8_t *data, size_t data_size)
       DEBUG_LOG("Could not decode TLV header (error %d)", status);
       break;
     }
+    if (data_ptr + length > data + data_size) {
+      // The data does not follow the Onvif TLV structure.
+      return OMS_INVALID_PARAMETER;
+    }
     has_arbitrary_data_tag |= tag == ARBITRARY_DATA_TAG;
     has_other_tag |= tag != ARBITRARY_DATA_TAG;
     data_ptr += tlv_header_size;
@@ -1151,7 +1155,8 @@ tlv_find_tag(const uint8_t *tlv_data,
   }
 
   uint16_t last_two_bytes = LAST_TWO_BYTES_INIT_VALUE;
-  while (tlv_data_ptr < tlv_data + tlv_data_size) {
+  // At least 3 bytes are needed to read the tag and length.
+  while (tlv_data_ptr + 3 < tlv_data + tlv_data_size) {
     latest_tag_location = tlv_data_ptr;
     // Read the tag
     oms_tlv_tag_t this_tag = read_byte(&last_two_bytes, &tlv_data_ptr, with_ep);
@@ -1163,6 +1168,9 @@ tlv_find_tag(const uint8_t *tlv_data,
     uint16_t length = read_byte(&last_two_bytes, &tlv_data_ptr, with_ep);
     length <<= 8;
     length |= read_byte(&last_two_bytes, &tlv_data_ptr, with_ep);
+    if (tlv_data_ptr + length > tlv_data + tlv_data_size) {
+      break;
+    }
     // Scan past the data
     read_byte_many(NULL, &tlv_data_ptr, length, &last_two_bytes, with_ep);
   }
@@ -1209,6 +1217,10 @@ tlv_find_and_decode_tags(onvif_media_signing_t *self,
     if (status != OMS_OK) {
       DEBUG_LOG("Could not decode tlv header");
       break;
+    }
+    if (tlv_data_ptr + length > tlv_data + tlv_data_size) {
+      // The data does not follow the Onvif TLV structure.
+      return false;
     }
     has_arbitrary_data_tag |= this_tag == ARBITRARY_DATA_TAG;
     has_other_tag |= this_tag != ARBITRARY_DATA_TAG;
