@@ -74,6 +74,8 @@ Optional third party libraries
 thread.
 - [GStreamer](https://gstreamer.freedesktop.org/documentation/installing/index.html?gi-language=c)
 To build the example applications in this repository.
+- [JSON-GLib](https://gnome.pages.gitlab.gnome.org/json-glib/) Version 1.6 or newer
+to build the validator application, including when only text output is used.
 
 meson resolves all of these through `pkg-config`, so what has to be present is the
 *development* files, not only the runtime libraries. Package naming differs between
@@ -88,6 +90,8 @@ systems, but the modules meson looks for do not. The build is satisfied when
 | `gstreamer-1.0` | >= 1.0.0 | the example applications |
 | `gstreamer-base-1.0` | >= 1.0.0 | the signer application |
 | `gstreamer-app-1.0` | >= 1.0.0 | the validator application |
+| `gstreamer-pbutils-1.0` | >= 1.0.0 | the validator application |
+| `json-glib-1.0` | >= 1.6 | the validator application |
 
 together with a C compiler, `pkg-config` itself, and meson and ninja. Whatever the system,
 ```
@@ -105,6 +109,8 @@ sudo apt-get install check
 sudo apt-get install libglib2.0-dev
 # Optional; needed to build the example applications
 sudo apt-get install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+# Optional; also needed to build the validator application
+sudo apt-get install libjson-glib-dev
 ```
 If the distribution ships a meson older than the one required above, a newer one can be
 installed with `pip install meson`.
@@ -129,10 +135,10 @@ Example application related options
 - _parsesei_: Builds an application that will make the application (primarily the validator)
 to parse and display the information of incoming SEIs. Default off.
 
-Note that enabling any of the example application options replaces the unittests in the
-build configuration; a build folder configured with `-Dsigner`, `-Dvalidator` or
-`-Dbuild_all_apps` defines no tests. Use one build folder for the applications and
-another one for the unittests.
+Note that enabling any of the example application options replaces the framework
+unittests in the build configuration. Validator builds include the JSON serializer
+test, run with `meson test -C path/to/build/folder --print-errorlogs`. Use one build
+folder for the applications and another one for the framework unittests.
 
 ## Configure with meson
 ```
@@ -189,6 +195,11 @@ meson install -C build_apps
 ```
 The executables are then located at `./my_installs/bin/`. For details on the individual
 applications see [examples/](./examples/).
+
+Run `./test_apps.sh parsesei=true` from the repository root to rebuild and install the
+applications, run the JSON serializer test, and exercise unsigned, signed, and tampered
+H.264 and H.265 files. The script stops on failure and saves fresh validation reports in
+`app_test_results/`.
 
 ## Configure, build and run unittests
 Nothing extra part from having libcheck installed is needed. Hence, to build and run the
