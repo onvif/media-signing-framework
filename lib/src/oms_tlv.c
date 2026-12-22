@@ -846,6 +846,10 @@ decode_certificates(onvif_media_signing_t *self, const uint8_t *data, size_t dat
   if (!self) {
     return OMS_INVALID_PARAMETER;
   }
+  // The user provisioned signing has not yet been implemented.
+  if (user_provisioned) {
+    return OMS_NOT_SUPPORTED;
+  }
 
   pem_cert_t *certificate_chain = &self->certificate_chain;
 
