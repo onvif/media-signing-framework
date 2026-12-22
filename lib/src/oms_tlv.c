@@ -23,7 +23,6 @@
 
 #include "oms_tlv.h"
 
-#include <inttypes.h>
 #include <string.h>  // memcpy
 
 #include "oms_authenticity_report.h"  // transfer_vendor_info()
@@ -342,8 +341,9 @@ decode_general(onvif_media_signing_t *self, const uint8_t *data, size_t data_siz
     printf("                  tag version: %u\n", version);
     printf("                   SW version: %s\n", code_version_str);
     printf("     triggered by partial GOP: %u\n", gop_info->triggered_partial_gop);
-    printf("              start timestamp: %" PRId64 "\n", gop_info->start_timestamp);
-    printf("                end timestamp: %" PRId64 "\n", gop_info->end_timestamp);
+    printf(
+        "              start timestamp: %lld\n", (long long)gop_info->start_timestamp);
+    printf("                end timestamp: %lld\n", (long long)gop_info->end_timestamp);
     printf("                partial GOP #: %u\n", gop_info->next_partial_gop);
     printf("           # hashed NAL Units: %u\n", gop_info->num_sent_nalus);
     oms_print_hex_data(
