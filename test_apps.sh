@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 # Set GST_PLUGIN_PATH so GStreamer can find local gst-elements
 export GST_PLUGIN_PATH=$PWD/local_installs
 VALIDATOR_PATH=$PWD/validator_installs
@@ -14,6 +16,7 @@ validate()
   shift
   echo ""
   echo "=== Validate $result_name ==="
+  rm -f validation_results.txt
   "$VALIDATOR" "$@"
   cp validation_results.txt "$RESULTS_PATH/$result_name.txt"
   cat "$RESULTS_PATH/$result_name.txt"
@@ -48,6 +51,7 @@ echo ""
 
 meson setup -Dvalidator=true -Dbuildtype=debug -D$PARSESEI --prefix $VALIDATOR_PATH . build_validator
 meson install -C build_validator
+meson test -C build_validator --print-errorlogs
 
 # Sign and validate test files
 validate unsigned_h264 -c h264 examples/test-files/test_h264.mp4
@@ -65,8 +69,7 @@ validate unsigned_h265 -b -c h265 examples/test-files/test_h265.mp4
 $SIGNER -c h265 examples/test-files/test_h265.mp4
 validate signed_h265 -b -C test -c h265 examples/test-files/signed_test_h265.mp4
 
-# TODO: Investigate why it fails in github actions
-# $TAMPERER examples/test-files/signed_test_h265.mp4 examples/test-files/tampered_signed_test_h265.mp4
-# validate tampered_signed_h265 -C test -c h265 examples/test-files/tampered_signed_test_h265.mp4
+$TAMPERER examples/test-files/signed_test_h265.mp4 examples/test-files/tampered_signed_test_h265.mp4
+validate tampered_signed_h265 -C test -c h265 examples/test-files/tampered_signed_test_h265.mp4
 rm examples/test-files/signed_test_h265.mp4
-# rm examples/test-files/tampered_signed_test_h265.mp4
+rm examples/test-files/tampered_signed_test_h265.mp4

@@ -6,7 +6,9 @@ validation side of the *Media Signing Framework*.
 
 ## Prerequisites
 This application relies on GstAppSink and GstDiscoverer from the GStreamer development
-package. JSON output requires JSON-GLib 1.6 or later.
+package. Building the validator requires JSON-GLib 1.6 or later, even when only text
+output is used. On Debian and Ubuntu, install its development files with
+`sudo apt-get install libjson-glib-dev`.
 
 - [GStreamer](https://gstreamer.freedesktop.org/documentation/installing/index.html?gi-language=c)
 - [JSON-GLib](https://gnome.pages.gitlab.gnome.org/json-glib/)
