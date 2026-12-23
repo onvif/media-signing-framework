@@ -218,5 +218,10 @@ Alternatively, you can run the script
 [tests/run_check_tests.sh](./tests/run_check_tests.sh) and the unittests will run both
 with and without debug prints.
 
+Both Meson CI workflows also run the common, signer, and validator suites under
+Valgrind with full leak reporting. Memory errors and definitely or indirectly lost
+allocations fail CI with exit code 99. Possibly lost and still-reachable allocations
+are reported for inspection but do not fail CI; unit test failures still fail CI.
+
 # License
 [MIT License](./LICENSE).

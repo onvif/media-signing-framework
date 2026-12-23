@@ -32,8 +32,17 @@ jobs:
     - name: Install valgrind manually
       run: sudo apt-get install valgrind
     - name: Run valgrind on unittest_common
-      run: CK_FORK=no valgrind $GITHUB_WORKSPACE/build_lib/tests/check/unittest_common
+      run: >-
+        CK_FORK=no valgrind --leak-check=full --show-leak-kinds=all
+        --errors-for-leak-kinds=definite,indirect --error-exitcode=99
+        "$GITHUB_WORKSPACE/build_lib/tests/check/unittest_common"
     - name: Run valgrind on unittest_signer
-      run: CK_FORK=no valgrind $GITHUB_WORKSPACE/build_lib/tests/check/unittest_signer
+      run: >-
+        CK_FORK=no valgrind --leak-check=full --show-leak-kinds=all
+        --errors-for-leak-kinds=definite,indirect --error-exitcode=99
+        "$GITHUB_WORKSPACE/build_lib/tests/check/unittest_signer"
     - name: Run valgrind on unittest_validator
-      run: CK_FORK=no valgrind $GITHUB_WORKSPACE/build_lib/tests/check/unittest_validator
+      run: >-
+        CK_FORK=no valgrind --leak-check=full --show-leak-kinds=all
+        --errors-for-leak-kinds=definite,indirect --error-exitcode=99
+        "$GITHUB_WORKSPACE/build_lib/tests/check/unittest_validator"
